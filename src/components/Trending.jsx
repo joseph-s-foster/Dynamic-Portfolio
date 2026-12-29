@@ -121,13 +121,45 @@ const sortTopHits = async () => {
 
 const cleanTitle = (title) => title.replace(/\(.*?\)/g, "").replace(/_/g, " ");
 
-const truncateTitle = (title, length) =>
-  title.length > length ? title.slice(0, length).trimEnd() + "..." : title;
+const truncateTitleToFit = (element, title) => {
+  if (!element) return title;
+
+  const availableWidth = element.clientWidth;
+
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+
+  const styles = window.getComputedStyle(element);
+  context.font = styles.font;
+
+  if (context.measureText(title).width <= availableWidth) {
+    return title;
+  }
+
+  let low = 0;
+  let high = title.length;
+
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+
+    if (
+      context.measureText(`${title.slice(0, mid).trimEnd()}...`).width <=
+      availableWidth
+    ) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return `${title.slice(0, low).trimEnd()}...`;
+};
 
 function Trending() {
+  const [displayTitles, setDisplayTitles] = useState({});
   const [topArticles, setTopArticles] = useState([]);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 600);
 
+  // Fetch articles
   useEffect(() => {
     const load = async () => {
       const results = await sortTopHits();
@@ -135,13 +167,39 @@ function Trending() {
     };
 
     load();
-
-    const handleResize = () => setIsMobile(window.innerWidth < 600);
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  // Dynamically truncate article titles
+  useEffect(() => {
+    if (!topArticles.length) return;
+
+    const elements = document.querySelectorAll(".apiarticles .articles");
+
+    const updateTitles = () => {
+      const updatedTitles = {};
+
+      elements.forEach((element) => {
+        const article = element.dataset.title;
+
+        updatedTitles[article] = truncateTitleToFit(
+          element,
+          cleanTitle(article),
+        );
+      });
+
+      setDisplayTitles(updatedTitles);
+    };
+
+    const observer = new ResizeObserver(updateTitles);
+
+    document.querySelectorAll(".apiarticles .data").forEach((element) => {
+      observer.observe(element);
+    });
+
+    updateTitles();
+
+    return () => observer.disconnect();
+  }, [topArticles]);
 
   const getTrendIcon = (article) => {
     const { displayRank, previousDisplayRank } = article;
@@ -172,7 +230,7 @@ function Trending() {
       <ul>
         {topArticles.map((article) => {
           const title = cleanTitle(article.article);
-          const displayTitle = isMobile ? truncateTitle(title, 42) : title;
+          const displayTitle = displayTitles[article.article] ?? title;
 
           return (
             <li key={article.article}>
@@ -180,22 +238,35 @@ function Trending() {
                 {getTrendIcon(article)}
                 <div className="rank">{article.displayRank}</div>
               </div>
+
               <div>
-                {article.image && (
-                  <img
-                    src={article.image}
-                    className="article-thumbnail"
-                    alt=""
-                    loading="lazy"
-                  />
-                )}
+                <div>
+                  {article.image && (
+                    <a
+                      href={`https://en.wikipedia.org/wiki/${encodeURIComponent(
+                        article.article,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <img
+                        src={article.image}
+                        className="article-thumbnail"
+                        alt={`${title} thumbnail`}
+                        loading="lazy"
+                      />
+                    </a>
+                  )}
+                </div>
               </div>
+
               <div className="data">
                 <a
                   href={`https://en.wikipedia.org/wiki/${encodeURIComponent(
                     article.article,
                   )}`}
                   className="articles"
+                  data-title={article.article}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

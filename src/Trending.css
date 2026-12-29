@@ -3,15 +3,19 @@
   flex-direction: row;
   align-items: center;
   font-size: 1rem;
-  padding: 1rem 0;
-  border-top: solid 1px #212121;
+  padding: 10px 0;
+  /* border-top: solid 1px #212121; */
 }
 
 .articles {
-  display: inline;
-  width: fit-content;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  width: 0;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .indicator {
@@ -25,6 +29,8 @@
 
 .rank {
   width: 1rem;
+  padding: 1px 0 0 0;
+  font-size: 14px;
   text-align: center;
 }
 
@@ -53,6 +59,9 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  min-width: 0;
+  flex: 1;
+  gap: 8px;
 }
 
 .article-thumbnail {
@@ -60,7 +69,7 @@
   height: 48px;
   object-fit: cover;
   border-radius: 4px;
-  margin: 0 .75rem 0 0;
+  margin: 0 0.75rem 0 0;
   flex-shrink: 0;
 }
 
@@ -70,8 +79,11 @@
 }
 
 .views {
-  position: absolute;
-  right: 10%;
+  position: static;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: #b3b3b3;
+  font-size: 14px;
 }
 
 @media (hover: hover) {
@@ -86,29 +98,32 @@
   .data {
     flex-direction: column;
     align-items: flex-start;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
+    gap: 0;
+  }
+
+  .articles {
+    width: 100%;
+  }
+
+  .rank {
+    padding: 0;
   }
 
   .rank,
   .views {
-    font-size: 11px;
+    font-size: .75rem;
     font-weight: 400;
   }
 
   .apiarticles {
-    margin: 0 .75rem 2rem .75rem;
+    margin: 0 0.75rem 2rem 0.75rem;
   }
 
   .apiarticles li {
-    padding: 7px 0;
+    padding: 8px 0;
     border-top: none;
-  }
-
-  .views {
-    position: relative;
-    right: auto;
-    color: #b3b3b3;
   }
 
   .trend-icon {
