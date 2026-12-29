@@ -44,6 +44,25 @@ const fetchTopHitsForDate = async (date) => {
   }
 };
 
+const fetchArticleImage = async (articleTitle) => {
+  const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+    articleTitle,
+  )}`;
+
+  try {
+    const response = await fetch(url);
+
+    if (!response.ok) return null;
+
+    const data = await response.json();
+
+    return data.thumbnail?.source || null;
+  } catch (error) {
+    console.error(`Image fetch error for ${articleTitle}:`, error);
+    return null;
+  }
+};
+
 const normalizeArticles = (data) =>
   data?.items?.[0]?.articles
     ?.filter((article) => !EXCLUDED_ARTICLES.has(article.article))
@@ -82,19 +101,28 @@ const sortTopHits = async () => {
 
     const previousArticles = normalizeArticles(previousData);
 
-    return buildArticleComparison(currentArticles, previousArticles);
+    const comparisons = buildArticleComparison(
+      currentArticles,
+      previousArticles,
+    );
+
+    const articlesWithImages = await Promise.all(
+      comparisons.map(async (article) => ({
+        ...article,
+        image: await fetchArticleImage(article.article),
+      })),
+    );
+
+    return articlesWithImages;
   }
 
   return [];
 };
 
-const cleanTitle = (title) =>
-  title.replace(/\(.*?\)/g, "").replace(/_/g, " ");
+const cleanTitle = (title) => title.replace(/\(.*?\)/g, "").replace(/_/g, " ");
 
 const truncateTitle = (title, length) =>
-  title.length > length
-    ? title.slice(0, length).trimEnd() + "..."
-    : title;
+  title.length > length ? title.slice(0, length).trimEnd() + "..." : title;
 
 function Trending() {
   const [topArticles, setTopArticles] = useState([]);
@@ -120,34 +148,19 @@ function Trending() {
 
     if (previousDisplayRank == null) {
       return (
-        <img
-          src={green}
-          className="trend-icon up"
-          aria-hidden="true"
-          alt=""
-        />
+        <img src={green} className="trend-icon up" aria-hidden="true" alt="" />
       );
     }
 
     if (displayRank < previousDisplayRank) {
       return (
-        <img
-          src={green}
-          className="trend-icon up"
-          aria-hidden="true"
-          alt=""
-        />
+        <img src={green} className="trend-icon up" aria-hidden="true" alt="" />
       );
     }
 
     if (displayRank > previousDisplayRank) {
       return (
-        <img
-          src={red}
-          className="trend-icon down"
-          aria-hidden="true"
-          alt=""
-        />
+        <img src={red} className="trend-icon down" aria-hidden="true" alt="" />
       );
     }
 
@@ -167,11 +180,20 @@ function Trending() {
                 {getTrendIcon(article)}
                 <div className="rank">{article.displayRank}</div>
               </div>
-
+              <div>
+                {article.image && (
+                  <img
+                    src={article.image}
+                    className="article-thumbnail"
+                    alt=""
+                    loading="lazy"
+                  />
+                )}
+              </div>
               <div className="data">
                 <a
                   href={`https://en.wikipedia.org/wiki/${encodeURIComponent(
-                    article.article
+                    article.article,
                   )}`}
                   className="articles"
                   target="_blank"

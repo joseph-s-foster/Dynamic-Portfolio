@@ -55,6 +55,15 @@
   align-items: center;
 }
 
+.article-thumbnail {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+  margin: 0 1rem 0 0;
+  flex-shrink: 0;
+}
+
 .apiarticles {
   align-items: center;
   margin: 0 10% 2rem 10%;
@@ -73,18 +82,17 @@
   }
 }
 
-@media screen and (max-width: 480px),
-      screen and (max-height: 480px) {
+@media screen and (max-width: 480px), screen and (max-height: 480px) {
   .data {
     flex-direction: column;
     align-items: flex-start;
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 500;
   }
 
   .rank,
   .views {
-    font-size: 0.75rem;
+    font-size: 10px;
     font-weight: 400;
   }
 
@@ -94,12 +102,13 @@
 
   .apiarticles li {
     padding: 0.5rem 0;
+    border-top: none;
   }
 
   .views {
     position: relative;
     right: auto;
-    color: #ffffff70;
+    color: #b3b3b3;
   }
 
   .trend-icon {
