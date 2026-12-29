@@ -59,8 +59,8 @@
   width: 48px;
   height: 48px;
   object-fit: cover;
-  border-radius: 6px;
-  margin: 0 1rem 0 0;
+  border-radius: 4px;
+  margin: 0 .75rem 0 0;
   flex-shrink: 0;
 }
 
@@ -86,22 +86,22 @@
   .data {
     flex-direction: column;
     align-items: flex-start;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
   }
 
   .rank,
   .views {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 400;
   }
 
   .apiarticles {
-    margin: 0 1rem 2rem 1rem;
+    margin: 0 .75rem 2rem .75rem;
   }
 
   .apiarticles li {
-    padding: 0.5rem 0;
+    padding: 7px 0;
     border-top: none;
   }
 
