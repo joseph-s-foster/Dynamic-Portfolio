@@ -23,6 +23,7 @@ const EXCLUDED_ARTICLES = new Set([
   "File:Icons8_flat_missed_call.svg",
   "Fuck",
   "Category:Redirects_from_moves",
+  "National_Payments_Corporation_of_India",
 ]);
 
 const fetchTopHitsForDate = async (date) => {
