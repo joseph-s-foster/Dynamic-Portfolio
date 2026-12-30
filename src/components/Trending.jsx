@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import dayjs from "dayjs";
 import green from "../assets/green.svg";
 import red from "../assets/red.svg";
-import blue from "../assets/blue.svg";
 import "../Trending.css";
 
 const BASE_URL =

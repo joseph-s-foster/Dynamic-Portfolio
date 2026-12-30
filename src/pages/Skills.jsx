@@ -1,8 +1,6 @@
-// import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import { ArrowDownCircleIcon } from "@heroicons/react/24/solid";
 import useVerticalCarousel from "../hooks/useCarouselLoop";
 import Nav from "../components/NavBar";
-// import Report from "../components/Lighthouse";
 import SkillCards from "../components/SkillCards";
 import javascript from "../assets/javascript.svg";
 import react from "../assets/react.svg";
@@ -108,7 +106,6 @@ function Skills() {
         </div>
       </div>
       <div id="skills" />
-      {/* <Report /> */}
       <div className="skills-summary">
         <h3>Core technologies</h3>
         <p>
@@ -116,9 +113,6 @@ function Skills() {
           — from scripting and application design to containerized deployments
           and agile team workflows.
         </p>
-        {/* <a href="/" className="explore">
-          Homepage <ChevronRightIcon className="chevron-right" />
-        </a> */}
       </div>
       <div className="skills">
         {skills.map((item) => (
