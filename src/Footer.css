@@ -75,7 +75,8 @@
 
   .powered-by,
   .resources,
-  .quick-links {
+  .quick-links,
+  .name {
     margin: 0 0 1rem 0;
   }
 }
