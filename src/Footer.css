@@ -38,6 +38,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.name {
+  font-size: 14px;
+}
+
 .connect {
   display: flex;
   flex-direction: row;
