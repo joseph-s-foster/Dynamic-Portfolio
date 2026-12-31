@@ -23,7 +23,6 @@ const EXCLUDED_ARTICLES = new Set([
   "File:Icons8_flat_missed_call.svg",
   "Fuck",
   "Category:Redirects_from_moves",
-  "National_Payments_Corporation_of_India",
 ]);
 
 const fetchTopHitsForDate = async (date) => {
@@ -85,8 +84,12 @@ const buildArticleComparison = (currentArticles, previousArticles) => {
 
 const sortTopHits = async () => {
   const today = dayjs();
+  const collectedArticles = [];
+  const seenArticles = new Set();
 
   for (let offset = 1; offset <= MAX_LOOKBACK_DAYS; offset++) {
+    if (collectedArticles.length >= 10) break;
+
     const currentDate = today.subtract(offset, "day");
     const previousDate = today.subtract(offset + 1, "day");
 
@@ -106,17 +109,34 @@ const sortTopHits = async () => {
       previousArticles,
     );
 
+    const remaining = 10 - collectedArticles.length;
+
+    const candidates = comparisons.filter(
+      (article) => !seenArticles.has(article.article),
+    );
+
     const articlesWithImages = await Promise.all(
-      comparisons.map(async (article) => ({
+      candidates.map(async (article) => ({
         ...article,
         image: await fetchArticleImage(article.article),
       })),
     );
 
-    return articlesWithImages;
+    const validArticles = articlesWithImages
+      .filter((article) => article.image)
+      .slice(0, remaining);
+
+    validArticles.forEach((article) => {
+      seenArticles.add(article.article);
+
+      collectedArticles.push({
+        ...article,
+        displayRank: collectedArticles.length + 1,
+      });
+    });
   }
 
-  return [];
+  return collectedArticles;
 };
 
 const cleanTitle = (title) => title.replace(/\(.*?\)/g, "").replace(/_/g, " ");
