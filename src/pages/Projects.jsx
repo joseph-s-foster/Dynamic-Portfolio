@@ -109,7 +109,7 @@ function Projects() {
         <h3>Dynamic interactions</h3>
         <p>
           Custom React hooks are abstracted into reusable functions that enable
-          seamless animations and provide cross-browser compatibility with
+          seamless animations and provide cross-browser compatibility for
           consistent UI/UX.
         </p>
         <a href="skills" className="explore">
