@@ -136,7 +136,12 @@ const sortTopHits = async () => {
     });
   }
 
-  return collectedArticles;
+  return collectedArticles
+    .sort((a, b) => b.views - a.views)
+    .map((article, index) => ({
+      ...article,
+      displayRank: index + 1,
+    }));
 };
 
 const cleanTitle = (title) => title.replace(/\(.*?\)/g, "").replace(/_/g, " ");
